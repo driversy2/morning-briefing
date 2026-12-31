@@ -498,7 +498,7 @@ function regNote(t) {
 function flowNote(n, t) {
   if (!/^흐름\s*:/.test(String(t))) return "";
   const c = pathChart(n, (n.rows || []).find(r => /20시/.test(r.label || "") && num(r.price)));
-  return c ? `<div class="note pflow"><b>흐름</b>${c}<p class="pcap">흐름·고저는 차트 판독 근사</p></div>` : "";
+  return c ? `<div class="note pflow"><b>흐름</b>${c}</div>` : "";
 }
 
 function nightBlock(n) {
@@ -615,8 +615,7 @@ function techBlock(t) {
   };
   return `<section class="blk"><h3>지수 기술적 위치 <small>${t.asOf ? md(t.asOf) + " 종가 기준" : ""}</small></h3>
   <p class="tkey">최근 15거래일 종가가 7% 폭 안에서 위·아래를 두 번씩 찍었으면 먼저 박스권으로 본다. 아니면 추세(고점·저점 갱신)로 방향을 보고, 이평선 배열·기울기로 확인한다. 둘 다 상승이면 <b class="up">공격적</b>, 둘 다 하락이면 <b class="dn">방어적</b>, 엇갈리거나 박스권이면 <b class="tmx">선별적</b>.</p>
-  <div class="tgrid">${one("코스피", t.kospi)}${one("코스닥", t.kosdaq)}</div>
-  ${t.src ? `<p class="pcap">${esc(t.src)} · 이평선 위 빨강, 아래 파랑 · 기울기는 5거래일 전 대비</p>` : ""}</section>`;
+  <div class="tgrid">${one("코스피", t.kospi)}${one("코스닥", t.kosdaq)}</div></section>`;
 }
 
 function issueBody(e) {
@@ -644,9 +643,7 @@ function issueBody(e) {
   ${nightBlock(e.night)}
   ${outlookBlock(e.outlook)}
   ${techBlock(e.tech)}
-  <p class="src">출처: ${esc((e.sources || []).join(", "))}</p>
-  ${(e.meta || []).length ? `<details class="meta"><summary>작업 메모</summary><ul>${e.meta.map(t => `<li>${para(t, true)}</li>`).join("")}</ul></details>` : ""}
-  <p class="disc">투자 판단 참고용, 투자 권유 아님 · 작성자 이민원</p>${sageBlock()}</div>`;
+  <p class="disc">투자 판단 참고용, 투자 권유 아님</p>${sageBlock()}</div>`;
 }
 
 // 투자 대가 한마디: 렌더할 때마다 하나를 무작위로 고른다
