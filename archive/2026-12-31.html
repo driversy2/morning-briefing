@@ -270,6 +270,7 @@ details.meta li{margin:4px 0;line-height:1.6}
 .tpv{position:absolute;font-style:normal;font-size:10px;line-height:1;transform:translate(-50%,-130%);color:var(--up)}.tpv.l{transform:translate(-50%,30%);color:var(--dn)}
 .ttk{position:absolute;left:0;right:64px;bottom:0;height:16px;font-size:11px;color:var(--mute)}.ttk span{position:absolute;white-space:nowrap;transform:translateX(-50%)}.ttk span:first-child{transform:none}.ttk span:last-child{transform:translateX(-100%)}
 .tlgd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--mute);margin-bottom:6px}.tlgd span{display:inline-flex;align-items:center;gap:4px}.tlgd b{font-weight:400}.tlg{display:inline-block;width:14px;height:0;border-top:2px solid var(--ink)}.tlg.m20{border-color:#f47230}.tlg.m60{border-top:2px dotted var(--dn)}.tlg.m200{border-top:2px dashed #6a4ce2}
+.tdx summary{cursor:pointer;list-style:none}.tdx summary::-webkit-details-marker{display:none}.tdx summary::after{content:"▾";margin-left:6px;color:var(--mute);font-size:11px}.tdx[open] summary::after{content:"▴"}.tdx p{margin:6px 0 0;font-size:13px;line-height:1.6}.tdx .tma{margin-top:6px}
 .tkey{font-size:14px;color:var(--mute);margin:0 0 12px;line-height:1.6}.tkey b{font-weight:700}.tkey .tmx,.tvd.mix{color:var(--mix)}
 .tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tcard{background:var(--paper);border:1px solid var(--rule);border-top:4px solid var(--mix);border-radius:8px;padding:14px}.tcard.up{border-top-color:var(--up)}.tcard.dn{border-top-color:var(--dn)}
@@ -594,8 +595,20 @@ function techBlock(t) {
     return `<div class="tcard ${c}"><div class="thead"><span class="tnm">${esc(name)}</span><span class="tpx">${n2(x.close)}</span><span class="tvd ${c}">${esc(x.verdict || "미확인")}</span></div>
     <div class="tst" role="group" aria-label="${esc(name)} 대응: ${esc(x.stance || "")}">${st}</div>
     ${techChart(x)}
-    <dl class="tdl"><div><dt>추세</dt><dd><b>${esc(x.structure || "미확인")}</b>${x.box ? ` · 상단 ${n0(x.box.top)} / 하단 ${n0(x.box.bottom)}${x.box.from ? ` <small>(${md(x.box.from)}~ ${esc(x.box.basis || "")})</small>` : ""}` : x.channel ? (x.channel.broken ? ` · ${x.channel.dir === "상승" ? "상승선" : "하락선"} ${n0(x.channel.dir === "상승" ? x.channel.lower : x.channel.upper)} ${x.channel.dir === "상승" ? "아래" : "위"}` : ` · 채널 ${n0(x.channel.lower)}~${n0(x.channel.upper)}, 아래에서 ${x.channel.pos}% 자리`) : ""}${hl ? `<br><small>${hl}</small>` : ""}</dd></div>
-    <div><dt>이평선</dt><dd><b>${esc(x.arrangement || "미확인")}</b> · 기울기 20일 <b class="${cls(x.slope?.ma20)}">${pct(x.slope?.ma20)}</b> 60일 <b class="${cls(x.slope?.ma60)}">${pct(x.slope?.ma60)}</b><div class="tma">${mas}</div></dd></div>
+    <dl class="tdl"><div><dt>추세</dt><dd>${(() => {
+      const b = x.box, ch = x.channel, up = ch && ch.dir === "상승";
+      const sum = b ? `${n0(b.bottom)}~${n0(b.top)} 사이` : ch ? (ch.broken ? `${up ? "상승선" : "하락선"} ${n0(up ? ch.lower : ch.upper)} ${up ? "아래" : "위"}` : `채널 ${n0(ch.lower)}~${n0(ch.upper)}`) : "";
+      const sd = x.structure === "상승" ? "고점과 저점이 함께 높아졌다." : x.structure === "하락" ? "고점과 저점이 함께 낮아졌다." : "";
+      const ex = b ? `${b.from ? md(b.from) + " 이후 " : ""}${esc(b.basis || "종가")}가 ${n0(b.bottom)}~${n0(b.top)} 안에서만 움직여 박스로 본다. 종가로 ${n0(b.top)}을 넘으면 상단 돌파, ${n0(b.bottom)}을 깨면 하단 이탈이다.`
+        : ch ? `${sd} ${up ? `최근 두 저점(${L.length > 1 ? md(L[0].d) + "·" + md(L[1].d) : ""})을 이은 상승선` : `최근 두 고점(${H.length > 1 ? md(H[0].d) + "·" + md(H[1].d) : ""})을 이은 하락선`}과 평행선으로 채널을 그었다. ${ch.broken ? (up ? `종가가 상승선(${n0(ch.lower)}) 아래로 내려와 오르는 속도가 줄었다.` : `종가가 하락선(${n0(ch.upper)}) 위로 올라서 내리는 힘이 약해졌다.`) : `지금은 채널 아래에서 ${ch.pos}% 자리, 하루 ${up ? "+" : "−"}${n0(Math.abs(ch.perDay))}포인트 기울기다.`}` : sd;
+      return `<details class="tdx"><summary><b>${esc(x.structure || "미확인")}</b>${sum ? " · " + sum : ""}</summary><p>${ex}</p>${hl ? `<p><small>${hl}</small></p>` : ""}</details>`;
+    })()}</dd></div>
+    <div><dt>이평선</dt><dd>${(() => {
+      const s20 = x.slope?.ma20, s60 = x.slope?.ma60, dir = v => !num(v) ? "" : v > 0 ? "오름" : v < 0 ? "내림" : "평평";
+      const above = [x.ma?.ma5, x.ma?.ma20, x.ma?.ma60, x.ma?.ma200].filter(v => num(v) && num(x.close) && x.close >= v).length;
+      const ar = x.arrangement || "", AM = ar.startsWith("정배열") ? "짧은 이평선이 긴 이평선 위에 차례로 놓여 오르는 힘이 이어지는 배열이다." : ar.startsWith("역배열") ? "긴 이평선이 위에 있어 오를 때마다 위에서 매물이 나오기 쉬운 배열이다." : ar.startsWith("단기 정배열") ? "5·20·60일선은 정배열로 돌아섰지만 200일선이 아직 위에 있다." : "이평선 순서가 섞여 방향이 아직 정해지지 않았다.";
+      return `<details class="tdx"><summary><b>${esc(ar || "미확인")}</b>${num(s20) ? ` · 20일선 <b class="${cls(s20)}">${dir(s20)}</b>` : ""}${num(s60) ? ` · 60일선 <b class="${cls(s60)}">${dir(s60)}</b>` : ""}</summary><p>${AM} 종가는 이평선 4개 ${above === 0 ? "모두 아래에" : above === 4 ? "모두 위에" : "중 " + above + "개 위에"} 있다. 기울기(5거래일 전 대비)는 20일선 <b class="${cls(s20)}">${pct(s20)}</b>, 60일선 <b class="${cls(s60)}">${pct(s60)}</b>.</p><div class="tma">${mas}</div></details>`;
+    })()}</dd></div>
     ${x.ma20x ? (() => { const z = x.ma20x, ab = z.pos === "above"; return `<div><dt>20일선</dt><dd><b class="${ab ? "up" : "dn"}">${ab ? "위" : "아래"} ${pct(z.gap, 1)}</b>${z.last ? ` · 마지막 관통 ${md(z.last.d)} <b class="${z.last.dir === "up" ? "up" : "dn"}">${z.last.dir === "up" ? "상향 돌파" : "하향 이탈"}</b>` : ""}<br><small>최근 20거래일 상향 ${z.up}회 · 하향 ${z.dn}회${z.up + z.dn >= 4 ? " · 방향성 약함" : ""}</small></dd></div>`; })() : num(x.cross20) ? `<div><dt>20일선 관통</dt><dd>최근 20거래일 <b>${x.cross20}회</b>${x.cross20 >= 4 ? " · 방향성 약함" : ""}</dd></div>` : ""}
     ${dist("52주 신고가", x.high52)}${dist("사상 최고가", x.ath)}</dl>
     ${x.comment ? `<p class="tcm">${para(x.comment)}</p>` : ""}</div>`;
