@@ -282,7 +282,7 @@ details.meta li{margin:4px 0;line-height:1.6}
 .tdl{margin:8px 0 0}.tdl>div{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid var(--rule);font-size:14px;line-height:1.5}
 .tdl dt{color:var(--mute);font-size:13px}.tdl dd{margin:0}.tdl b{font-weight:700;font-variant-numeric:tabular-nums}.tdl small{color:var(--mute);font-size:12px}
 .tma{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;font-size:12px}.tma span{color:var(--mute)}.tma span.up b{color:var(--up)}.tma span.dn b{color:var(--dn)}
-.tcm{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--rule);font-size:14px;line-height:1.6}
+.tcm{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--rule);font-size:12.5px;line-height:1.6;color:var(--mute)}
 @media(max-width:600px){.tgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 
@@ -613,7 +613,7 @@ function techBlock(t) {
     })()}</dd></div>
     ${x.ma20x ? (() => { const z = x.ma20x, ab = z.pos === "above"; return `<div><dt>20일선</dt><dd><details class="tdx"><summary><b class="${ab ? "up" : "dn"}">${ab ? "위" : "아래"} ${pct(z.gap, 1)}</b>${z.last ? ` · ${md(z.last.d)} <b class="${z.last.dir === "up" ? "up" : "dn"}">${z.last.dir === "up" ? "상향 돌파" : "하향 이탈"}</b>` : ""}</summary><p>종가가 20일선보다 ${pct(z.gap, 1)} ${ab ? "위" : "아래"}에 있다.${z.last ? ` 마지막으로 20일선을 ${z.last.dir === "up" ? "위로 뚫은" : "아래로 깬"} 날은 ${md(z.last.d)}이다.` : ""} 최근 20거래일 동안 상향 ${z.up}회 · 하향 ${z.dn}회 관통했다${z.up + z.dn >= 4 ? "(방향성 약함)" : ""}.</p></details></dd></div>`; })() : num(x.cross20) ? `<div><dt>20일선 관통</dt><dd>최근 20거래일 <b>${x.cross20}회</b>${x.cross20 >= 4 ? " · 방향성 약함" : ""}</dd></div>` : ""}
     ${dist("52주 신고가", x.high52)}${dist("사상 최고가", x.ath)}</dl>
-    ${x.comment ? `<p class="tcm">${para(x.comment)}</p>` : ""}</div>`;
+    ${x.comment ? `<p class="tcm">${esc(x.comment).replace(/\*\*(.+?)\*\*/g, "<mark>$1</mark>")}</p>` : ""}</div>`;
   };
   return `<section class="blk"><h3>지수 기술적 위치 <small>${t.asOf ? md(t.asOf) + " 종가 기준" : ""}</small></h3>
   <p class="tkey">최근 15거래일 종가가 7% 폭 안에서 위·아래를 두 번씩 찍었으면 먼저 박스권으로 본다. 아니면 추세(고점·저점 갱신)로 방향을 보고, 이평선 배열·기울기로 확인한다. 둘 다 상승이면 <b class="up">공격적</b>, 둘 다 하락이면 <b class="dn">방어적</b>, 엇갈리거나 박스권이면 <b class="tmx">선별적</b>.</p>
