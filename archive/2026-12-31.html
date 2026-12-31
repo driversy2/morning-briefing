@@ -187,6 +187,7 @@ ol.sch b{white-space:normal;word-break:keep-all;line-height:1.4;padding-top:2px}
 .range .e2{position:absolute;top:34px;font-size:12px;font-weight:600;color:var(--g20);transform:translateX(-50%);white-space:nowrap}
 .gapcap{margin:0 6px 10px;font-size:13px;color:var(--mute)}
 .gapcap b{font:800 14px "Libre Franklin",sans-serif;margin-left:4px}
+.pflow .pleg{margin-top:8px}.pcap{margin:2px 6px 0;font-size:12px;color:var(--mute)}
 .pleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 6px 0;font-size:13px;color:var(--mute)}
 .pleg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pleg b{font:800 14px "Libre Franklin",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -461,7 +462,14 @@ function pathChart(n, r20) {
   const dot = (h, v, k) => `<i class="pd ${k}" style="left:${k2(X(h))}%;top:${k2(Y(v))}%"></i>`;
   const tick = [18, 21, 24, 27, 30].map(h => `<span style="left:${X(h)}%">${hh(h)}</span>`).join("");
   const fin = num(n.price) ? n.price : e.p;
-  return `<div class="pleg"><span><i class="pd s"></i>시작 ${hh(s.h)} <b>${f(s.p)}</b></span>${r20 ? `<span><i class="pd g"></i>20시 <b>${f(r20.price)}</b></span>` : ""}<span><i class="pd e ${c}"></i>최종 ${hh(e.h)} <b class="${c}">${f(fin)}</b></span><span>저 <b>${f(rlo)}</b> · 고 <b>${f(rhi)}</b></span></div><div class="pchart" role="img" aria-label="야간선물 시간대별 흐름: ${hh(s.h)} 시작 ${f(s.p)}, ${hh(e.h)} 최종 ${f(fin)}"><div class="pplot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${bl}${t20}<polygon class="pa ${c}" points="${k2(X(s.h))},100 ${pts} ${k2(X(e.h))},100"/><polyline class="pl ${c}" points="${pts}" vector-effect="non-scaling-stroke"/></svg>${num(n.base) ? `<span class="pbase" style="top:${k2(Y(n.base))}%">전일 종가 ${f(n.base)}</span>` : ""}${r20 ? dot(20, r20.price, "g") : ""}${dot(s.h, s.p, "s")}${dot(e.h, e.p, "e " + c)}<span class="ptag" style="left:${k2(X(s.h))}%;top:${k2(Y(s.p))}%">시작</span><span class="ptag end ${c}" style="left:${k2(X(e.h))}%;top:${k2(Y(e.p))}%">최종</span></div><div class="ptick">${tick}</div></div>`;
+  return `<div class="pleg"><span><i class="pd s"></i>시작 ${hh(s.h)} <b>${f(s.p)}</b></span>${r20 ? `<span><i class="pd g"></i>20시 <b>${f(r20.price)}</b></span>` : ""}<span><i class="pd e ${c}"></i>최종 ${hh(e.h)} <b class="${c}">${f(fin)}</b></span></div><div class="pchart" role="img" aria-label="야간선물 시간대별 흐름: ${hh(s.h)} 시작 ${f(s.p)}, ${hh(e.h)} 최종 ${f(fin)}"><div class="pplot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${bl}${t20}<polygon class="pa ${c}" points="${k2(X(s.h))},100 ${pts} ${k2(X(e.h))},100"/><polyline class="pl ${c}" points="${pts}" vector-effect="non-scaling-stroke"/></svg>${num(n.base) ? `<span class="pbase" style="top:${k2(Y(n.base))}%">전일 종가 ${f(n.base)}</span>` : ""}${r20 ? dot(20, r20.price, "g") : ""}${dot(s.h, s.p, "s")}${dot(e.h, e.p, "e " + c)}<span class="ptag" style="left:${k2(X(s.h))}%;top:${k2(Y(s.p))}%">시작</span><span class="ptag end ${c}" style="left:${k2(X(e.h))}%;top:${k2(Y(e.p))}%">최종</span></div><div class="ptick">${tick}</div></div>`;
+}
+
+// '흐름' 메모는 글 대신 선 차트로 보여 준다 (선을 그릴 수 없으면 글 그대로)
+function flowNote(n, t) {
+  if (!/^흐름\s*:/.test(String(t))) return "";
+  const c = pathChart(n, (n.rows || []).find(r => /20시/.test(r.label || "") && num(r.price)));
+  return c ? `<div class="note pflow"><b>흐름</b>${c}<p class="pcap">흐름·고저는 차트 판독 근사</p></div>` : "";
 }
 
 function nightBlock(n) {
@@ -481,14 +489,14 @@ function nightBlock(n) {
       g20 = `${seg}<div class="mk h" style="left:${p}%"></div><div class="${p < 16 || p > 84 ? "t" : "e2"}" style="left:${p}%">20시 ${r20.price.toFixed(2)}</div>`;
       if (pf !== null) { const d = n.price - r20.price; cap = `<p class="gapcap"><span style="color:var(--g20)">20시</span> → 06시 최종<b class="${cls(d)}">${sgn(d)} (${num(n.base) && n.base ? pct(d / n.base * 100) : pct(d / r20.price * 100)})</b></p>`; }
     }
-    range = pathChart(n, r20) || `<div class="range"><div class="ln"></div>${g20}${base}${fin.replace('class="mk f"', `class="mk f ${cls(n.pct)}"`)}<div class="e" style="left:0">저 ${L.toFixed(2)}</div><div class="e" style="right:0">고 ${H.toFixed(2)}</div></div>`;
+    range = `<div class="range"><div class="ln"></div>${g20}${base}${fin.replace('class="mk f"', `class="mk f ${cls(n.pct)}"`)}<div class="e" style="left:0">저 ${L.toFixed(2)}</div><div class="e" style="right:0">고 ${H.toFixed(2)}</div></div>`;
   }
   return `<section class="blk"><h3>코스피200 야간선물 <small>${esc(n.contract || "")} · ${esc(n.session || "")}</small></h3>
   <div class="night"><div class="nbig"><span class="p">${num(n.price) ? n.price.toFixed(2) : "미확인"}</span><span class="c ${cls(n.pct)}">${arrow(n.pct)} ${pct(n.pct)}</span><span class="kicker">정규장 종가 ${num(n.base) ? n.base.toFixed(2) : "미확인"} 대비</span></div>
   ${(n.related || []).length ? `<div class="rel">${n.related.map(r => `<span class="${cls(r.pct)}">${esc(r.name)}<b>${pct(r.pct)}</b></span>`).join("")}</div>` : ""}
   ${range}
   <div class="scroll"><table><thead><tr><th>기준</th><th>가격</th><th>등락</th></tr></thead><tbody>${rows}</tbody></table></div>
-  ${(n.notes || []).map(t => `<p class="note">${para(t, true)}</p>`).join("")}
+  ${(n.notes || []).map(t => flowNote(n, t) || `<p class="note">${para(t, true)}</p>`).join("")}
   ${n.implication ? `<p class="link"><b>오늘 출발 시사점</b><br>${para(n.implication)}</p>` : ""}</div></section>`;
 }
 
