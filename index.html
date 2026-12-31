@@ -565,14 +565,14 @@ function techBlock(t) {
     const st = ST.map(([k, s]) => `<span class="${k === x.stance ? "on " + c : ""}"${k === x.stance ? ' aria-current="true"' : ""}><b>${k}</b><small>${s}</small></span>`).join("");
     return `<div class="tcard ${c}"><div class="thead"><span class="tnm">${esc(name)}</span><span class="tpx">${n2(x.close)}</span><span class="tvd ${c}">${esc(x.verdict || "미확인")}</span></div>
     <div class="tst" role="group" aria-label="${esc(name)} 대응: ${esc(x.stance || "")}">${st}</div>
-    <dl class="tdl"><div><dt>가격 구조</dt><dd><b>${esc(x.structure || "미확인")}</b>${x.box ? ` · 상단 ${n0(x.box.top)} / 하단 ${n0(x.box.bottom)}` : ""}${hl ? `<br><small>${hl}</small>` : ""}</dd></div>
+    <dl class="tdl"><div><dt>추세</dt><dd><b>${esc(x.structure || "미확인")}</b>${x.box ? ` · 상단 ${n0(x.box.top)} / 하단 ${n0(x.box.bottom)}` : ""}${hl ? `<br><small>${hl}</small>` : ""}</dd></div>
     <div><dt>이평선</dt><dd><b>${esc(x.arrangement || "미확인")}</b> · 기울기 20일 <b class="${cls(x.slope?.ma20)}">${pct(x.slope?.ma20)}</b> 60일 <b class="${cls(x.slope?.ma60)}">${pct(x.slope?.ma60)}</b><div class="tma">${mas}</div></dd></div>
     ${num(x.cross20) ? `<div><dt>20일선 관통</dt><dd>최근 20거래일 <b>${x.cross20}회</b>${x.cross20 >= 4 ? " · 방향성 약함" : ""}</dd></div>` : ""}
     ${dist("52주 신고가", x.high52)}${dist("사상 최고가", x.ath)}</dl>
     ${x.comment ? `<p class="tcm">${para(x.comment)}</p>` : ""}</div>`;
   };
   return `<section class="blk"><h3>지수 기술적 위치 <small>${t.asOf ? md(t.asOf) + " 종가 기준" : ""}</small></h3>
-  <p class="tkey">가격 구조(고점·저점 갱신)로 방향을 먼저 보고, 이평선 배열·기울기로 확인한다. 둘 다 상승이면 <b class="up">공격적</b>, 둘 다 하락이면 <b class="dn">방어적</b>, 엇갈리거나 박스권이면 <b class="tmx">선별적</b>.</p>
+  <p class="tkey">추세(고점·저점 갱신)로 방향을 먼저 보고, 이평선 배열·기울기로 확인한다. 둘 다 상승이면 <b class="up">공격적</b>, 둘 다 하락이면 <b class="dn">방어적</b>, 엇갈리거나 박스권이면 <b class="tmx">선별적</b>.</p>
   <div class="tgrid">${one("코스피", t.kospi)}${one("코스닥", t.kosdaq)}</div>
   ${t.src ? `<p class="pcap">${esc(t.src)} · 이평선 위 빨강, 아래 파랑 · 기울기는 5거래일 전 대비</p>` : ""}</section>`;
 }
