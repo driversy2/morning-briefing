@@ -187,7 +187,7 @@ ol.sch b{white-space:normal;word-break:keep-all;line-height:1.4;padding-top:2px}
 .range .e2{position:absolute;top:34px;font-size:12px;font-weight:600;color:var(--g20);transform:translateX(-50%);white-space:nowrap}
 .gapcap{margin:0 6px 10px;font-size:13px;color:var(--mute)}
 .gapcap b{font:800 14px "Libre Franklin",sans-serif;margin-left:4px}
-.pflow .pleg{margin-top:8px}.pcap{margin:2px 6px 0;font-size:12px;color:var(--mute)}
+.ndate{font-size:12px;color:var(--mute);font-weight:400}.pflow .pleg{margin-top:8px}.pcap{margin:2px 6px 0;font-size:12px;color:var(--mute)}
 .pleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:16px 6px 0;font-size:13px;color:var(--mute)}
 .pleg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .pleg b{font:800 14px "Libre Franklin",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -466,6 +466,14 @@ function pathChart(n, r20) {
 }
 
 // '흐름' 메모는 글 대신 선 차트로 보여 준다 (선을 그릴 수 없으면 글 그대로)
+// '정규장(12/29 국장):' 메모 제목은 '직전 거래일 정규장'으로 보여 준다 (날짜는 작게)
+function regNote(t) {
+  const m = String(t ?? "").match(/^정규장\s*(?:\(([^)]*)\))?\s*:\s*/);
+  if (!m) return para(t, true);
+  const d = (m[1] || "").replace(/\s*국장\s*/, "").trim();
+  return para("직전 거래일 정규장: " + String(t).slice(m[0].length), true).replace("<b>직전 거래일 정규장</b>", `<b>직전 거래일 정규장</b>${d ? ` <small class="ndate">${esc(d)}</small>` : ""}`);
+}
+
 function flowNote(n, t) {
   if (!/^흐름\s*:/.test(String(t))) return "";
   const c = pathChart(n, (n.rows || []).find(r => /20시/.test(r.label || "") && num(r.price)));
@@ -496,7 +504,7 @@ function nightBlock(n) {
   ${(n.related || []).length ? `<div class="rel">${n.related.map(r => `<span class="${cls(r.pct)}">${esc(r.name)}<b>${pct(r.pct)}</b></span>`).join("")}</div>` : ""}
   ${range}
   <div class="scroll"><table><thead><tr><th>기준</th><th>가격</th><th>등락</th></tr></thead><tbody>${rows}</tbody></table></div>
-  ${(n.notes || []).map(t => flowNote(n, t) || `<p class="note">${para(t, true)}</p>`).join("")}
+  ${(n.notes || []).map(t => flowNote(n, t) || `<p class="note">${regNote(t)}</p>`).join("")}
   ${n.implication ? `<p class="link"><b>오늘 출발 시사점</b><br>${para(n.implication)}</p>` : ""}</div></section>`;
 }
 
